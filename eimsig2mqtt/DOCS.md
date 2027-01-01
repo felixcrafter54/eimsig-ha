@@ -42,7 +42,7 @@ selbst ist trotzdem laut.
 
 **Warum die Zentrale nötig ist:** Das Add-on legt ein Gerät erst an, wenn die Zentrale zweimal darauf reagiert hat –
 hier auf das Drücken und auf die Ruhemeldung danach. So tauchen keine Melder aus der Nachbarschaft auf. Ein Melder,
-der mit Seriennummer und Typ `rauchmelder` unter `sensoren` eingetragen ist, braucht kein Anlernen.
+der mit Seriennummer und Name unter `rauchmelder` eingetragen ist, braucht kein Anlernen.
 
 **Andere Einstellungen für Kanal B:** Getestet ist nur `gelb`. Laut Anleitung ändern auch `gelb+`, `rot`, `rot+` und
 `SOS` den Status der Zentrale (`SOS` löst Alarm aus). Mit `------` tut die Zentrale nichts; damit ist nicht zu
@@ -85,7 +85,8 @@ action:
 | `geraete_automatisch_anlegen` | Geräte automatisch anlegen (siehe oben) |
 | `wartung_minuten` | Dauer des Schalters „Wartung Rauchmelder“ (Standard 10) |
 | `zentrale_seriennr` | Nur nötig, wenn mehrere EiMSIG-Zentralen in Reichweite sind |
-| `sensoren` | Optional: Seriennummer, Name, Typ fest vorgeben (`kipp`, `zwei_stellungen`, `tuer`, `rauchmelder`, `auto`) |
+| `sensoren` | Optional: Seriennummer, Name, Typ fest vorgeben (`kipp`, `zwei_stellungen`, `tuer`, `auto`) |
+| `rauchmelder` | Optional: Seriennummer und Name der Rauchmelder fest vorgeben |
 | `handsender` | Optional: Seriennummer und Name fest vorgeben |
 | `mqtt_*` | Optional: eigener MQTT-Broker |
 

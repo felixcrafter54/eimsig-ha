@@ -72,6 +72,8 @@ class Bridge:
         self.sensoren = dict(self.auto_sensoren)
         self.sensoren.update({int(s["seriennr"]): {"name": s["name"], "typ": s.get("typ", "auto")}
                               for s in opt.get("sensoren", [])})
+        self.sensoren.update({int(m["seriennr"]): {"name": m["name"], "typ": "rauchmelder"}
+                              for m in opt.get("rauchmelder", [])})
         self.handsender = dict(self.auto_handsender)
         self.handsender.update({int(h["seriennr"]): h["name"] for h in opt.get("handsender", [])})
         # gelernte Codes: sn -> {code: ZUSTAND}

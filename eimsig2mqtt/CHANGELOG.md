@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+- Eigener Abschnitt „Rauchmelder“ in der Konfiguration. Einträge mit Typ `rauchmelder` unter `sensoren`
+  funktionieren weiter.
+- Anleitung: Rauchmelder per Prüftaste anlernen.
+
 ## 0.2.1
 - Ein gemeinsamer Schalter „Wartung Rauchmelder“ am Gerät „EiMSIG Zentrale“ ersetzt die Schalter pro Melder.
 

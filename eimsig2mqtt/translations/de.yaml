@@ -31,7 +31,12 @@ configuration:
     name: Fenster- und Türsensoren (optional)
     description: >-
       Seriennummer, Name und Typ. Typ: kipp = Kippfenster, zwei_stellungen = Fenster ohne Kippen, tuer = Tür,
-      rauchmelder = Rauchmelder, auto = automatisch. Nur nötig, um Namen und Typ fest vorzugeben – sonst automatisch.
+      auto = automatisch. Rauchmelder haben unten einen eigenen Abschnitt. Nur nötig, um Namen und Typ fest vorzugeben – sonst automatisch.
+  rauchmelder:
+    name: Rauchmelder (optional)
+    description: >-
+      Seriennummer und Name. Nur nötig, um Melder und Namen fest vorzugeben – sonst reicht es, die Prüftaste
+      zu drücken (Kanal B an der Zentrale auf „gelb“).
   handsender:
     name: Handsender (optional)
     description: Seriennummer und Name der Drücker. Nur nötig, um Namen fest vorzugeben – sonst automatisch.
