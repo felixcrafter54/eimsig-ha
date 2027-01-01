@@ -17,25 +17,25 @@
   <img src="https://img.shields.io/github/license/felixcrafter54/eimsig-z100-ha" alt="Lizenz">
 </p>
 
-Liest die Funk-Alarmzentrale **EiMSIG EM-Z100** und ihre Fenstersensoren mit einem günstigen **RTL-SDR-Stick** mit
-und bringt alles automatisch in Home Assistant – **ohne Eingriff in die Anlage**. Das Add-on hört nur zu und sendet
+Liest die Funk-Alarmzentrale **EiMSIG EM-Z100** mit Fenstersensoren, Rauchmeldern und Handsendern über einen
+günstigen **RTL-SDR-Stick** mit und bringt alles automatisch in Home Assistant – **ohne Eingriff in die Anlage**. Das Add-on hört nur zu und sendet
 nichts; die Alarmfunktion bleibt völlig unabhängig.
 
 ## Was du bekommst
 
 | | |
 |---|---|
-| 🚨 **Rauchmelder** | Alarm, Prüftaste und Wartungsschalter (nur in HA stumm) |
 | 🪟 **Fenster & Türen** | Jeder Sensor als eigenes Gerät: **zu / gekippt / offen** |
+| 🚨 **Rauchmelder** | Alarm (auch beim Abnehmen vom Sockel), Prüftaste und Wartungsschalter, der die Melder nur in Home Assistant stumm schaltet |
 | 🚦 **Zentrale** | Gesamtstatus **grün / gelb / rot** wie im Display |
 | 🛡️ **Alarmanlage** | **scharf / unscharf / Alarm** – egal ob per Handsender oder am Bedienteil geschaltet |
 | 🔑 **Handsender** | Jeder Tastendruck als Ereignis – ideal für Automationen (z. B. „wer hat unscharf geschaltet?“) |
-| ✨ **Automatisch** | Zentrale, Sensoren und Handsender werden selbst erkannt – Nachbargeräte bleiben draußen |
+| ✨ **Automatisch** | Zentrale, Sensoren, Rauchmelder und Handsender werden selbst erkannt – Nachbargeräte bleiben draußen |
 
 ## Installation
 
-1. Auf den Button oben klicken (oder in Home Assistant: **Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories**
-   und `https://github.com/felixcrafter54/eimsig-z100-ha` hinzufügen).
+1. Auf den Button oben klicken (oder in Home Assistant: **Einstellungen → Apps → App-Store → ⋮ → Repositories**
+   und `https://github.com/felixcrafter54/eimsig-z100-ha` hinzufügen). Vor Home Assistant 2026.2 heißen Apps noch „Add-ons“.
 2. **EiMSIG Alarmanlage** im Store öffnen → **Installieren**.
 3. Tab **Konfiguration**: Adresse deines **rtl_tcp**-Servers eintragen (oder Quelle `usb`, wenn der Stick direkt am
    Home-Assistant-Gerät steckt).
@@ -47,8 +47,10 @@ nichts; die Alarmfunktion bleibt völlig unabhängig.
 ### Geräte anlernen – ohne Seriennummern zu suchen
 - **Fenster:** einmal öffnen und wieder schließen.
 - **Handsender:** zweimal eine Taste drücken (z. B. scharf, dann unscharf).
+- **Rauchmelder:** einmal die Prüftaste drücken und etwa 1 Minute warten. Kanal B muss an der Zentrale auf `gelb` stehen
+  ([Details](eimsig2mqtt/DOCS.md#rauchmelder-anlernen)).
 
-Sobald die Zentrale zweimal auf ein Gerät reagiert hat, legt das Add-on es an („Fenster 5033…“, „Handsender 1274…“).
+Sobald die Zentrale zweimal auf ein Gerät reagiert hat, legt das Add-on es an (z. B. „Fenster 12345678“).
 Umbenennen und Räumen zuordnen kannst du sie direkt in Home Assistant. Ob ein Fenster **kippbar** ist und welcher
 Code was bedeutet, lernt das Add-on ebenfalls von der Zentrale.
 
@@ -63,12 +65,15 @@ RTL-SDR – rtl_433 wird nicht benötigt. Details in [docs/PROTOKOLL.md](docs/PR
 
 ## Grenzen
 - Getestet mit einer EM-Z100. Andere EiMSIG-Zentralen könnten ähnlich funken – Rückmeldungen willkommen.
-- **Alarm** braucht den Sendemodus Alarm in der Zentrale und ist bisher nur mit dem Senden aus dem Menü getestet.
+- **Alarm** ist bisher nur mit dem Senden aus dem Zentralenmenü (Sendemodus) getestet. Angenommen wird, dass die Zentrale
+  einen ausgelösten Alarm genauso sendet.
+- **Rauchmelder:** Alarm und „vom Sockel genommen“ sind per Funk nicht unterscheidbar. Getestet ist das Abnehmen vom
+  Sockel, nicht echter Rauch.
 - Bewusst **kein Schalten** aus Home Assistant: Die Rolling-Code-Telegramme sind verschlüsselt und werden nicht nachgesendet.
 - Die USB-Quelle ist **experimentell**; erprobt ist der Betrieb über einen rtl_tcp-Server im Netz.
 
 ## Haftung
-Privates Projekt, **nicht** mit der EiMSIG GmbH verbunden. Nutzung auf eigenes Risiko. Das Add-on ersetzt keine
-Alarmanlage und keine Benachrichtigung durch sie – es ist eine Ergänzung für die Hausautomation.
+Privates Projekt, **nicht** mit der EiMSIG GmbH verbunden. Nutzung auf eigenes Risiko. Das Add-on ersetzt weder
+Alarmanlage noch Rauchmelder und keine Benachrichtigung durch sie – es ist eine Ergänzung für die Hausautomation.
 
 Lizenz: [MIT](LICENSE)

@@ -1,7 +1,7 @@
 # EiMSIG EM-Z100 – Funkprotokoll (868,3 MHz)
 
 Ergebnis eigener Mitschnitte mit einem RTL-SDR (1,024 MS/s, Mittenfrequenz 868,3 MHz) an einer EM-Z100 mit
-Fenstersensoren und Handsendern. Alles hier ist beobachtet, nicht vom Hersteller dokumentiert.
+Fenstersensoren, Rauchmeldern und Handsendern. Alles hier ist beobachtet, nicht vom Hersteller dokumentiert.
 Seriennummern in den Beispielen sind erfunden.
 
 ## Physikalische Schicht

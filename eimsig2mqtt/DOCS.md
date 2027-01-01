@@ -117,14 +117,15 @@ etwa alle 30 s – nach dem Start ist der Zustand also spätestens nach ~30 s be
 **Alarmanlage** maßgeblich, nicht das Handsender-Ereignis (die Zentrale kann einen Tastendruck verpassen).
 
 ### Alarm
-Dafür muss in der Zentrale der Sendemodus **Alarm** eingestellt sein. Bei Alarm wird `Alarm` an und bleibt an, bis die
+Bei Alarm wird `Alarm` an und bleibt an, bis die
 Zentrale „unscharf“ meldet (das tut sie auch regelmäßig, wenn sie beim Auslösen gar nicht scharf war). Automationen
-am besten auf den Wechsel von aus nach an auslösen. Bisher ist das nur mit dem Senden aus dem Zentralenmenü getestet.
+am besten auf den Wechsel von aus nach an auslösen. Bisher ist das nur mit dem Senden aus dem Zentralenmenü (Sendemodus) getestet;
+angenommen wird, dass ein ausgelöster Alarm genauso gesendet wird.
 Das Add-on ersetzt keine Alarmanlage: Geht das Telegramm verloren, erfährt Home Assistant nichts davon.
 
 ## Gespeicherte Daten
 Unter `/data` (bleibt bei Updates erhalten): `geraete.json` (erkannte Zentrale und Geräte), `kalibrierung.json`
-(gelernte Codes), `zustand.json` (letzte Zustände). Zum Zurücksetzen das Add-on deinstallieren und neu installieren.
+(gelernte Codes), `zustand.json` (letzte Zustände), `angelegt.json` (angelegte Entitäten). Zum Zurücksetzen das Add-on deinstallieren und neu installieren.
 
 ## MQTT-Topics
 | Topic | Inhalt |
@@ -143,4 +144,4 @@ Unter `/data` (bleibt bei Updates erhalten): `geraete.json` (erkannte Zentrale u
 - **„rtl_tcp: … neuer Versuch in 5 s“** – Adresse/Port prüfen; läuft schon ein anderes Programm am rtl_tcp?
 - **Zentrale wird nicht erkannt** – Empfang prüfen (Stick näher an die Zentrale, `gain` erhöhen).
 - **Fenster wird nicht angelegt** – Fenster öffnen *und* schließen; im Protokoll muss „Zentrale hat reagiert“ stehen.
-- **Alarmanlage zeigt `unbekannt`** – bitte Protokollzeile mit „Tasten …“ als Issue melden (vermutlich Alarm-Code).
+- **Alarmanlage zeigt `unbekannt`** – bitte Protokollzeile mit „Tasten …“ als Issue melden.
