@@ -78,9 +78,10 @@ fremden Sensoren) und zusätzlich etwa alle 30 s.
 |---|---|
 | `1011` | scharf |
 | `1001` | unscharf |
+| `1010` | Alarm (Sendemodus Alarm der Zentrale) |
 
 Gesendet ~1 s nach jedem Scharf-/Unscharfschalten (Handsender oder Bedienteil) und etwa alle 30 s.
-Der Zustand „Alarm“ ist noch nicht beobachtet.
+`1010` wurde beim Senden aus dem Zentralenmenü beobachtet (4 von 4), noch nicht bei einem ausgelösten Alarm.
 
 ## Handsender
 Rollende Telegramme mit eigener Seriennummer. Tasten: `0100` = rote Taste (scharf), `1000` = grüne Taste (unscharf).

@@ -342,9 +342,15 @@ class Bridge:
     def _rollend(self, sn, tasten, ts, pegel):
         if ep.gleiche_zentrale(sn, self.zentrale_sn):
             z = ep.ZENTRALE_SCHARF.get(tasten, "unbekannt")
-            if (self.alarm or {}).get("zustand") != z:
-                log(f"Alarmanlage {z.upper()}" + (f" (Tasten {tasten} – evtl. Alarm?)" if z == "unbekannt" else ""))
-                self.alarm = {"zustand": z, "tasten": tasten, "zeit": jetzt()}
+            alt = self.alarm or {}
+            scharf = {"scharf": "ON", "unscharf": "OFF"}.get(z) or alt.get(
+                "scharf", "ON" if alt.get("zustand") == "scharf" else "OFF")
+            # Ein Alarm bleibt stehen, bis die Zentrale „unscharf“ meldet.
+            zustand = "alarm" if alt.get("zustand") == "alarm" and z != "unscharf" else z
+            neu = {"zustand": zustand, "scharf": scharf, "alarm": "ON" if zustand == "alarm" else "OFF"}
+            if any(alt.get(k) != v for k, v in neu.items()):
+                log(f"Alarmanlage {zustand.upper()}" + (f" (unbekannte Tasten {tasten})" if z == "unbekannt" else ""))
+                self.alarm = dict(neu, tasten=tasten, zeit=jetzt())
                 self._speichere_zust()
             self._pub(f"{P}/zentrale/alarm", self.alarm, retain=True)
             # Antwort auf einen unbekannten Drücker, dessen Taste zum neuen Zustand passt?
@@ -409,11 +415,15 @@ class Bridge:
             self._cfg("sensor", "eimsig_zentrale", "alarmanlage", {
                 "name": "Alarmanlage", "device": dev, "state_topic": f"{P}/zentrale/alarm",
                 "value_template": "{{ value_json.zustand }}", "json_attributes_topic": f"{P}/zentrale/alarm",
-                "device_class": "enum", "options": ["scharf", "unscharf", "unbekannt"], "icon": "mdi:shield-home"}),
+                "device_class": "enum", "options": ["scharf", "unscharf", "alarm", "unbekannt"], "icon": "mdi:shield-home"}),
             self._cfg("binary_sensor", "eimsig_zentrale", "scharf", {
                 "name": "Scharf", "device": dev, "state_topic": f"{P}/zentrale/alarm",
-                "value_template": "{{ 'ON' if value_json.zustand == 'scharf' else 'OFF' }}",
+                "value_template": "{{ value_json.scharf | default('ON' if value_json.zustand == 'scharf' else 'OFF') }}",
                 "icon": "mdi:shield-lock"}),
+            self._cfg("binary_sensor", "eimsig_zentrale", "alarm", {
+                "name": "Alarm", "device": dev, "state_topic": f"{P}/zentrale/alarm",
+                "value_template": "{{ value_json.alarm | default('OFF') }}",
+                "device_class": "safety", "icon": "mdi:alarm-light"}),
             self._cfg("binary_sensor", "eimsig_zentrale", "funk", {
                 "name": "Funkempfang", "device": dev, "state_topic": f"{P}/funk",
                 "device_class": "connectivity", "entity_category": "diagnostic"}),
@@ -468,6 +478,7 @@ class Bridge:
     def _alle_topics(self):
         return ([f"{D}/{k}/eimsig_zentrale/{e}/config" for k, e in
                  (("sensor", "status"), ("sensor", "alarmanlage"), ("binary_sensor", "scharf"),
+                  ("binary_sensor", "alarm"),
                   ("binary_sensor", "funk"), ("sensor", "unbekannt"))]
                 + [f"{D}/{k}/eimsig_{sn}/{e}/config" for sn in self._fenster_sns()
                    for k, e in (("binary_sensor", "offen"), ("sensor", "zustand"))]

@@ -28,7 +28,7 @@ nichts; die Alarmfunktion bleibt völlig unabhängig.
 | 🚨 **Rauchmelder** | Alarm, Prüftaste und Wartungsschalter (nur in HA stumm) |
 | 🪟 **Fenster & Türen** | Jeder Sensor als eigenes Gerät: **zu / gekippt / offen** |
 | 🚦 **Zentrale** | Gesamtstatus **grün / gelb / rot** wie im Display |
-| 🛡️ **Alarmanlage** | **scharf / unscharf** – egal ob per Handsender oder am Bedienteil geschaltet |
+| 🛡️ **Alarmanlage** | **scharf / unscharf / Alarm** – egal ob per Handsender oder am Bedienteil geschaltet |
 | 🔑 **Handsender** | Jeder Tastendruck als Ereignis – ideal für Automationen (z. B. „wer hat unscharf geschaltet?“) |
 | ✨ **Automatisch** | Zentrale, Sensoren und Handsender werden selbst erkannt – Nachbargeräte bleiben draußen |
 
@@ -63,7 +63,7 @@ RTL-SDR – rtl_433 wird nicht benötigt. Details in [docs/PROTOKOLL.md](docs/PR
 
 ## Grenzen
 - Getestet mit einer EM-Z100. Andere EiMSIG-Zentralen könnten ähnlich funken – Rückmeldungen willkommen.
-- Der **Alarm-Zustand** selbst ist noch nicht dekodiert; ein unbekannter Code der Zentrale erscheint als `unbekannt`.
+- **Alarm** braucht den Sendemodus Alarm in der Zentrale und ist bisher nur mit dem Senden aus dem Menü getestet.
 - Bewusst **kein Schalten** aus Home Assistant: Die Rolling-Code-Telegramme sind verschlüsselt und werden nicht nachgesendet.
 - Die USB-Quelle ist **experimentell**; erprobt ist der Betrieb über einen rtl_tcp-Server im Netz.
 

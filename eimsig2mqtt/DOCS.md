@@ -54,7 +54,7 @@ Funktion gestellt sein. Steht er auf `SOS`, gibt die Zentrale dabei Alarm, auch 
 ## Was in Home Assistant erscheint
 | Gerät | Entitäten |
 |---|---|
-| **EiMSIG Zentrale** | `Status` (grün/gelb/rot), `Alarmanlage` (scharf/unscharf/unbekannt), `Scharf` (an/aus); mit Rauchmeldern auch der Schalter `Wartung Rauchmelder`; Diagnose: `Funkempfang`, `Unbekanntes Gerät` |
+| **EiMSIG Zentrale** | `Status` (grün/gelb/rot), `Alarmanlage` (scharf/unscharf/alarm/unbekannt), `Scharf` (an/aus), `Alarm` (an/aus); mit Rauchmeldern auch der Schalter `Wartung Rauchmelder`; Diagnose: `Funkempfang`, `Unbekanntes Gerät` |
 | **je Fenster/Tür** | Hauptentität (an = offen oder gekippt), `Zustand` (zu/gekippt/offen) mit Attributen Code, Pegel, Zeit, Quelle |
 | **je Rauchmelder** | Rauch (an = Alarm **oder** vom Sockel), `Zustand` (ruhe/alarm/test/wartung) |
 | **je Handsender** | Ereignis-Entität `Taste` mit `scharf` / `unscharf` / `andere` |
@@ -115,6 +115,12 @@ Home Assistant nichts davon.
 Kommt aus dem rollenden Telegramm der Zentrale. Sie sendet es nach jedem Schalten (Handsender oder Bedienteil) und
 etwa alle 30 s – nach dem Start ist der Zustand also spätestens nach ~30 s bekannt. Für Automationen ist die Entität
 **Alarmanlage** maßgeblich, nicht das Handsender-Ereignis (die Zentrale kann einen Tastendruck verpassen).
+
+### Alarm
+Dafür muss in der Zentrale der Sendemodus **Alarm** eingestellt sein. Bei Alarm wird `Alarm` an und bleibt an, bis die
+Zentrale „unscharf“ meldet (das tut sie auch regelmäßig, wenn sie beim Auslösen gar nicht scharf war). Automationen
+am besten auf den Wechsel von aus nach an auslösen. Bisher ist das nur mit dem Senden aus dem Zentralenmenü getestet.
+Das Add-on ersetzt keine Alarmanlage: Geht das Telegramm verloren, erfährt Home Assistant nichts davon.
 
 ## Gespeicherte Daten
 Unter `/data` (bleibt bei Updates erhalten): `geraete.json` (erkannte Zentrale und Geräte), `kalibrierung.json`

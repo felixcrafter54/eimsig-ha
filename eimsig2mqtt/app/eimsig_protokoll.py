@@ -30,7 +30,7 @@ MELDER_STATUS = "01"
 MELDER_ALARM = 1                        # diesen Code sendet kein Fenstersensor
 MELDER_CODES = {1: "alarm", 165: "test", 38: "ruhe"}
 ZENTRALE_STATUS = {38: "grün", 165: "gelb", 255: "rot"}       # Byte 0 im Klartext-Telegramm der Zentrale
-ZENTRALE_SCHARF = {"1011": "scharf", "1001": "unscharf"}       # Tasten im rollenden Telegramm der Zentrale
+ZENTRALE_SCHARF = {"1011": "scharf", "1001": "unscharf", "1010": "alarm"}  # Tasten im rollenden Telegramm der Zentrale
 HANDSENDER_TASTEN = {"0100": "scharf", "1000": "unscharf"}     # rote / grüne Taste
 SERIEN_MASKE = (1 << 27) - 1            # Bit 59 unterscheidet Klartext- und rollende Nummer der Zentrale
 
