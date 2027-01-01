@@ -10,7 +10,9 @@
 
 ## 0.3.0
 - Alarm wird erkannt: neue Entität „Alarm“ an der Zentrale, `Alarmanlage` kennt zusätzlich `alarm`.
-  Der Alarm bleibt stehen, bis die Zentrale „unscharf“ meldet. In der Zentrale muss der Sendemodus Alarm an sein.
+  Der Alarm bleibt stehen, bis die Zentrale „unscharf“ meldet.
+  An der Zentrale muss dafür nichts eingestellt werden. Das Alarmsignal wurde über den Sendemodus der Zentrale
+  aufgenommen, ein echter ausgelöster Alarm ist noch nicht getestet.
 
 ## 0.2.2
 - Eigener Abschnitt „Rauchmelder“ in der Konfiguration. Einträge mit Typ `rauchmelder` unter `sensoren`
