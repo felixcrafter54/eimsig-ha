@@ -23,7 +23,7 @@ configuration:
       (open and close a window once, press a remote twice). Your neighbours' devices are never added.
   wartung_minuten:
     name: Maintenance duration (minutes)
-    description: How long the maintenance switch of a smoke detector stays on before it turns itself off.
+    description: How long the maintenance switch for the smoke detectors stays on before it turns itself off.
   zentrale_seriennr:
     name: Panel serial number (optional)
     description: Leave empty – the panel is detected automatically. Only needed with several EiMSIG panels in range.

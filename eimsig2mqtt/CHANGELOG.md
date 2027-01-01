@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- Ein gemeinsamer Schalter „Wartung Rauchmelder“ am Gerät „EiMSIG Zentrale“ ersetzt die Schalter pro Melder.
+
 ## 0.2.0
 - Rauchmelder (an der Zentrale als Universalsensor eingelernt) werden erkannt und automatisch angelegt:
   Rauch-Entität, Zustand (ruhe/alarm/test) und Schalter „Wartung“, der sich selbst zurücksetzt.

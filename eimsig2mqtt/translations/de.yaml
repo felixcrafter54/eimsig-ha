@@ -23,7 +23,7 @@ configuration:
       (Fenster einmal öffnen und schließen, Drücker zweimal drücken). Geräte der Nachbarn werden so nie angelegt.
   wartung_minuten:
     name: Wartungsdauer (Minuten)
-    description: So lange bleibt der Schalter „Wartung“ eines Rauchmelders an, dann schaltet er sich selbst aus.
+    description: So lange bleibt der Schalter „Wartung Rauchmelder“ an, dann schaltet er sich selbst aus.
   zentrale_seriennr:
     name: Seriennummer der Zentrale (optional)
     description: Leer lassen – die Zentrale wird automatisch erkannt. Nur nötig, wenn mehrere EiMSIG-Zentralen in Funkreichweite sind.
