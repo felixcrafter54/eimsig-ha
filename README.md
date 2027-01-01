@@ -25,6 +25,7 @@ nichts; die Alarmfunktion bleibt völlig unabhängig.
 
 | | |
 |---|---|
+| 🚨 **Rauchmelder** | Alarm, Prüftaste und Wartungsschalter (nur in HA stumm) |
 | 🪟 **Fenster & Türen** | Jeder Sensor als eigenes Gerät: **zu / gekippt / offen** |
 | 🚦 **Zentrale** | Gesamtstatus **grün / gelb / rot** wie im Display |
 | 🛡️ **Alarmanlage** | **scharf / unscharf** – egal ob per Handsender oder am Bedienteil geschaltet |

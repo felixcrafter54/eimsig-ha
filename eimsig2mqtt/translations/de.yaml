@@ -21,6 +21,9 @@ configuration:
     description: >-
       Fenstersensoren und Handsender automatisch anlegen, sobald die Zentrale zweimal auf sie reagiert hat
       (Fenster einmal öffnen und schließen, Drücker zweimal drücken). Geräte der Nachbarn werden so nie angelegt.
+  wartung_minuten:
+    name: Wartungsdauer (Minuten)
+    description: So lange bleibt der Schalter „Wartung“ eines Rauchmelders an, dann schaltet er sich selbst aus.
   zentrale_seriennr:
     name: Seriennummer der Zentrale (optional)
     description: Leer lassen – die Zentrale wird automatisch erkannt. Nur nötig, wenn mehrere EiMSIG-Zentralen in Funkreichweite sind.
@@ -28,7 +31,7 @@ configuration:
     name: Fenster- und Türsensoren (optional)
     description: >-
       Seriennummer, Name und Typ. Typ: kipp = Kippfenster, zwei_stellungen = Fenster ohne Kippen, tuer = Tür,
-      auto = automatisch. Nur nötig, um Namen und Typ fest vorzugeben – sonst automatisch.
+      rauchmelder = Rauchmelder, auto = automatisch. Nur nötig, um Namen und Typ fest vorzugeben – sonst automatisch.
   handsender:
     name: Handsender (optional)
     description: Seriennummer und Name der Drücker. Nur nötig, um Namen fest vorzugeben – sonst automatisch.

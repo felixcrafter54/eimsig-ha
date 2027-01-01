@@ -1,8 +1,8 @@
 name: EiMSIG Alarmanlage
-version: "0.1.1"
+version: "0.2.0"
 slug: eimsig2mqtt
 description: >-
-  EiMSIG EM-Z100 Funk-Alarmzentrale mitlesen: Fenster/Türen (zu/gekippt/offen), Zentrale (grün/gelb/rot),
+  EiMSIG EM-Z100 Funk-Alarmzentrale mitlesen: Fenster/Türen (zu/gekippt/offen), Rauchmelder, Zentrale (grün/gelb/rot),
   scharf/unscharf und Handsender – per RTL-SDR und MQTT. Nur lesend.
 url: https://github.com/felixcrafter54/eimsig-z100-ha
 arch:
@@ -22,6 +22,7 @@ options:
   usb_geraet: 0
   gain: 40.2
   geraete_automatisch_anlegen: true
+  wartung_minuten: 10
   sensoren: []
   handsender: []
 schema:
@@ -31,11 +32,12 @@ schema:
   usb_geraet: int(0,9)
   gain: float(0,50)
   geraete_automatisch_anlegen: bool
+  wartung_minuten: int(1,120)?
   zentrale_seriennr: int?
   sensoren:
     - seriennr: int
       name: str
-      typ: list(auto|kipp|zwei_stellungen|tuer)
+      typ: list(auto|kipp|zwei_stellungen|tuer|rauchmelder)
   handsender:
     - seriennr: int
       name: str

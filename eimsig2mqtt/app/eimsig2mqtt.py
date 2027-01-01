@@ -30,6 +30,8 @@ AVAIL = f"{P}/status"
 ZUST_HA = {"ZU": "zu", "GEKIPPT": "gekippt", "OFFEN": "offen"}
 ANTWORT_S = 3                          # so schnell antwortet die Zentrale auf Sensor/Drücker (gemessen ~1 s)
 BESTAETIGUNGEN = 2                     # so oft muss die Zentrale reagieren, bevor ein Gerät angelegt wird
+MELDER_FRISCH_S = 90                   # Melder wiederholt einen Alarm alle ~40 s; so lange zählt „grün“ nicht dagegen
+ARTEN = {"s": "Fenstersensor", "m": "Rauchmelder", "h": "Handsender"}
 
 
 def log(msg):
@@ -79,7 +81,15 @@ class Bridge:
         # letzte Zustände
         self.f_zust = os.path.join(DATA, "zustand.json")
         gesp = lade_json(self.f_zust, {})
-        self.fenster = {int(sn): v for sn, v in gesp.get("fenster", {}).items() if int(sn) in self.sensoren}
+        self.fenster = {int(sn): v for sn, v in gesp.get("fenster", {}).items()
+                        if int(sn) in self.sensoren and not self.ist_melder(int(sn))}
+        self.melder = {int(sn): v for sn, v in gesp.get("melder", {}).items() if self.ist_melder(int(sn))}
+        self.wartung_s = int(opt.get("wartung_minuten") or 10) * 60
+        self.wartung = {int(sn): ende for sn, ende in gesp.get("wartung", {}).items()
+                        if self.ist_melder(int(sn)) and ende > time.time()}     # sn -> Ende (Unixzeit)
+        self.wartung_timer = {}
+        for sn in self.wartung:
+            self._starte_timer(sn)
         self.zentrale = gesp.get("zentrale")
         self.alarm = gesp.get("alarm")
         self.funk = False
@@ -99,6 +109,12 @@ class Bridge:
         speichere_json(self.f_geraete, {"zentrale": self.zentrale_sn,
                                         "sensoren": {str(k): v for k, v in self.auto_sensoren.items()},
                                         "handsender": {str(k): v for k, v in self.auto_handsender.items()}})
+
+    def ist_melder(self, sn):
+        return self.sensoren.get(sn, {}).get("typ") == "rauchmelder"
+
+    def _fenster_sns(self):
+        return [sn for sn in self.sensoren if not self.ist_melder(sn)]
 
     # ---------- Zustandslogik ----------
     def zustand(self, sn, code):
@@ -131,6 +147,8 @@ class Bridge:
 
     def _speichere_zust(self):
         speichere_json(self.f_zust, {"fenster": {str(k): v for k, v in self.fenster.items()},
+                                     "melder": {str(k): v for k, v in self.melder.items()},
+                                     "wartung": {str(k): v for k, v in self.wartung.items()},
                                      "zentrale": self.zentrale, "alarm": self.alarm})
 
     # ---------- Telegramme ----------
@@ -148,8 +166,14 @@ class Bridge:
         if not t["ok"]:
             return
         if t["typ"] == "Fenstersensor":
-            self.letzte_sensor = (sn, t["pos"], ts, pegel)
-            if sn in self.sensoren:
+            self.letzte_sensor = (sn, t["pos"], ts, pegel, t["status"])
+            # Ein als Fenster angelegtes Gerät, das sich als Rauchmelder zu erkennen gibt
+            if (self.sensoren.get(sn, {}).get("typ") == "auto" and t["status"] == ep.MELDER_STATUS
+                    and t["pos"] == ep.MELDER_ALARM):
+                self._wird_melder(sn)
+            if self.ist_melder(sn):
+                self._setze_melder(sn, t["pos"], pegel)
+            elif sn in self.sensoren:
                 code = t["pos"]
                 self._setze_fenster(sn, code, self.zustand(sn, code), pegel, "funk")
             else:
@@ -185,11 +209,16 @@ class Bridge:
         # Die Zentrale antwortet ~0,8 s nach einer Meldung IHRER Sensoren mit dem Gesamtstatus
         ls, self.letzte_sensor = self.letzte_sensor, None
         if ls and 0 <= (ts - ls[2]).total_seconds() <= ANTWORT_S:
-            sn, scode, _, spegel = ls
+            sn, scode, _, spegel, sstatus = ls
             if sn not in self.sensoren:
-                self._kandidat("s", sn)
-            if sn in self.sensoren:
-                andere_zu = all(self.fenster.get(o, {}).get("zustand") == "ZU" for o in self.sensoren if o != sn)
+                melder = sstatus == ep.MELDER_STATUS or scode == ep.MELDER_ALARM
+                self._kandidat("m" if melder else "s", sn)
+                if self.ist_melder(sn):
+                    self._setze_melder(sn, scode, spegel)
+            elif not self.ist_melder(sn):
+                # „gelb“ kann auch von einem Melder im Testmodus kommen – dann nichts daraus lernen
+                andere_zu = (all(self.fenster.get(o, {}).get("zustand") == "ZU" for o in self._fenster_sns() if o != sn)
+                             and all(m.get("zustand") == "ruhe" for m in self.melder.values()))
                 if farbe == "grün":
                     self.lerne(sn, scode, "ZU")
                 elif farbe == "gelb" and andere_zu:
@@ -203,6 +232,11 @@ class Bridge:
         if farbe == "grün":
             neu = []
             for sn in self.sensoren:
+                if self.ist_melder(sn):
+                    m = self.melder.get(sn)
+                    if m is None or (m["zustand"] != "ruhe" and time.time() - m["empfangen"] > MELDER_FRISCH_S):
+                        self._setze_melder(sn, None, None, "zentrale")
+                    continue
                 f = self.fenster.get(sn)
                 if f is None:
                     neu.append(self.sensoren[sn]["name"])
@@ -221,19 +255,84 @@ class Bridge:
         k = (art, sn)
         self.neu_kandidaten[k] = self.neu_kandidaten.get(k, 0) + 1
         if self.neu_kandidaten[k] < BESTAETIGUNGEN:
-            log(f"{'Fenstersensor' if art == 's' else 'Handsender'} {sn}: Zentrale hat reagiert "
+            log(f"{ARTEN[art]} {sn}: Zentrale hat reagiert "
                 f"({self.neu_kandidaten[k]}/{BESTAETIGUNGEN})")
             return
         self.neu_kandidaten.pop(k, None)
         if art == "s":
             self.auto_sensoren[sn] = self.sensoren[sn] = {"name": f"Fenster {sn}", "typ": "auto"}
             self._discovery_fenster(sn)
+        elif art == "m":
+            self.auto_sensoren[sn] = self.sensoren[sn] = {"name": f"Rauchmelder {sn}", "typ": "rauchmelder"}
+            self._discovery_melder(sn)
         else:
             self.auto_handsender[sn] = self.handsender[sn] = f"Handsender {sn}"
             self._discovery_handsender(sn)
         self._speichere_geraete()
         self._merke_angelegt()
-        log(f"Neues Gerät angelegt: {'Fenster' if art == 's' else 'Handsender'} {sn} – in Home Assistant umbenennen")
+        log(f"Neues Gerät angelegt: {ARTEN[art]} {sn} – in Home Assistant umbenennen")
+
+    # ---------- Rauchmelder ----------
+    def _wird_melder(self, sn):
+        s = self.sensoren[sn]
+        s["typ"] = "rauchmelder"
+        if sn in self.auto_sensoren:
+            if s["name"] == f"Fenster {sn}":
+                s["name"] = f"Rauchmelder {sn}"
+            self.auto_sensoren[sn] = s
+            self._speichere_geraete()
+        self.fenster.pop(sn, None)
+        self.kal.pop(sn, None)
+        self.mqtt.publish(f"{P}/fenster/{sn}", "", retain=True)
+        self._entferne_alte()
+        self._discovery_melder(sn)
+        self._speichere_zust()
+        log(f"{s['name']}: sendet wie ein Rauchmelder – nicht mehr als Fenster geführt")
+
+    def _setze_melder(self, sn, code, pegel, quelle="funk"):
+        z = "ruhe" if code is None else ep.MELDER_CODES.get(code)
+        if z is None:
+            return self._unbekannt(f"Rauchmelder {sn} Code {code}", sn, code=code)
+        alt = self.melder.get(sn, {}).get("zustand")
+        self.melder[sn] = {"zustand": z, "code": code, "pegel": pegel, "zeit": jetzt(), "quelle": quelle,
+                           "empfangen": time.time()}
+        self._pub_melder(sn)
+        if alt != z:
+            self._speichere_zust()
+            stumm = " – Wartung aktiv, wird nicht gemeldet" if sn in self.wartung else ""
+            log(f"{self.sensoren[sn]['name']:<18} {z.upper():<8} ({quelle}){stumm}")
+
+    def _pub_melder(self, sn):
+        m = dict(self.melder.get(sn, {}))
+        m.pop("empfangen", None)
+        wartung = sn in self.wartung
+        z = m.get("zustand")
+        m.update(wartung="ON" if wartung else "OFF", empfangen_zustand=z,
+                 zustand="wartung" if wartung else z, rauch="ON" if z == "alarm" and not wartung else "OFF")
+        self._pub(f"{P}/melder/{sn}", m, retain=True)
+
+    def _starte_timer(self, sn):
+        t = threading.Timer(max(0, self.wartung[sn] - time.time()), self.setze_wartung, (sn, False))
+        t.daemon = True
+        self.wartung_timer[sn] = t
+        t.start()
+
+    def setze_wartung(self, sn, an):
+        """Wartung: HA meldet den Melder nicht. Die Zentrale bekommt davon nichts mit."""
+        with self.lock:
+            if not self.ist_melder(sn):
+                return
+            t = self.wartung_timer.pop(sn, None)
+            if t:
+                t.cancel()
+            if an:
+                self.wartung[sn] = time.time() + self.wartung_s
+                self._starte_timer(sn)
+            elif self.wartung.pop(sn, None) is None:
+                return
+            log(f"{self.sensoren[sn]['name']}: Wartung " + (f"an für {self.wartung_s // 60} min" if an else "aus"))
+            self._pub_melder(sn)
+            self._speichere_zust()
 
     def _rollend(self, sn, tasten, ts, pegel):
         if ep.gleiche_zentrale(sn, self.zentrale_sn):
@@ -336,6 +435,23 @@ class Bridge:
                 "device_class": "enum", "options": ["zu", "gekippt", "offen"], "icon": "mdi:window-closed-variant"}),
         ]
 
+    def _discovery_melder(self, sn):
+        dev = {"identifiers": [f"eimsig_{sn}"], "name": self.sensoren[sn]["name"], "manufacturer": "EiMSIG",
+               "model": "Rauchmelder", "serial_number": str(sn), "via_device": "eimsig_zentrale"}
+        st = f"{P}/melder/{sn}"
+        return [
+            self._cfg("binary_sensor", f"eimsig_{sn}", "rauch", {
+                "name": None, "device": dev, "state_topic": st, "device_class": "smoke",
+                "value_template": "{{ value_json.rauch }}", "json_attributes_topic": st}),
+            self._cfg("sensor", f"eimsig_{sn}", "melder", {
+                "name": "Zustand", "device": dev, "state_topic": st, "value_template": "{{ value_json.zustand }}",
+                "device_class": "enum", "options": ["ruhe", "alarm", "test", "wartung"],
+                "icon": "mdi:smoke-detector"}),
+            self._cfg("switch", f"eimsig_{sn}", "wartung", {
+                "name": "Wartung", "device": dev, "state_topic": st, "command_topic": f"{st}/wartung/set",
+                "value_template": "{{ value_json.wartung }}", "icon": "mdi:wrench-clock"}),
+        ]
+
     def _discovery_handsender(self, sn):
         dev = {"identifiers": [f"eimsig_hs_{sn}"], "name": self.handsender[sn], "manufacturer": "EiMSIG",
                "model": "Handsender", "serial_number": str(sn), "via_device": "eimsig_zentrale"}
@@ -347,12 +463,20 @@ class Bridge:
         return ([f"{D}/{k}/eimsig_zentrale/{e}/config" for k, e in
                  (("sensor", "status"), ("sensor", "alarmanlage"), ("binary_sensor", "scharf"),
                   ("binary_sensor", "funk"), ("sensor", "unbekannt"))]
-                + [f"{D}/{k}/eimsig_{sn}/{e}/config" for sn in self.sensoren
+                + [f"{D}/{k}/eimsig_{sn}/{e}/config" for sn in self._fenster_sns()
                    for k, e in (("binary_sensor", "offen"), ("sensor", "zustand"))]
+                + [f"{D}/{k}/eimsig_{sn}/{e}/config" for sn in self.sensoren if self.ist_melder(sn)
+                   for k, e in (("binary_sensor", "rauch"), ("sensor", "melder"), ("switch", "wartung"))]
                 + [f"{D}/event/eimsig_hs_{sn}/taste/config" for sn in self.handsender])
 
     def _merke_angelegt(self):
         speichere_json(self.f_angelegt, self._alle_topics())
+
+    def _entferne_alte(self):
+        for alt in set(lade_json(self.f_angelegt, [])) - set(self._alle_topics()):
+            self.mqtt.publish(alt, "", retain=True)
+            log(f"Entität entfernt: {alt}")
+        self._merke_angelegt()
 
     def ankuendigen(self):
         """Discovery + aktuelle Zustände senden (bei jeder (Neu-)Verbindung und wenn HA neu startet)."""
@@ -360,24 +484,31 @@ class Bridge:
             self.mqtt.publish(AVAIL, "online", retain=True)
             self._discovery_zentrale()
             for sn in self.sensoren:
-                self._discovery_fenster(sn)
+                if self.ist_melder(sn):
+                    self._discovery_melder(sn)
+                else:
+                    self._discovery_fenster(sn)
             for sn in self.handsender:
                 self._discovery_handsender(sn)
-            for alt in set(lade_json(self.f_angelegt, [])) - set(self._alle_topics()):
-                self.mqtt.publish(alt, "", retain=True)
-                log(f"Entität entfernt: {alt}")
-            self._merke_angelegt()
+            self._entferne_alte()
             time.sleep(0.5)  # HA kurz Zeit geben, die Entitäten anzulegen
             for sn in self.fenster:
                 self._pub_fenster(sn)
+            for sn in self.sensoren:
+                if self.ist_melder(sn):
+                    self._pub_melder(sn)
             if self.zentrale:
                 self._pub(f"{P}/zentrale/status", self.zentrale, retain=True)
             if self.alarm:
                 self._pub(f"{P}/zentrale/alarm", self.alarm, retain=True)
             self.mqtt.publish(f"{P}/funk", "ON" if self.funk else "OFF", retain=True)
-            log(f"Home Assistant: Zentrale, {len(self.sensoren)} Fenster/Türen, {len(self.handsender)} Handsender")
+            log(f"Home Assistant: Zentrale, {len(self._fenster_sns())} Fenster/Türen, "
+                f"{len(self.sensoren) - len(self._fenster_sns())} Rauchmelder, {len(self.handsender)} Handsender")
 
     def on_message(self, topic, payload):
+        teile = topic.split("/")
+        if len(teile) == 5 and teile[:2] == [P, "melder"] and teile[3:] == ["wartung", "set"] and teile[2].isdigit():
+            return self.setze_wartung(int(teile[2]), payload == b"ON")
         if topic == f"{D}/status" and payload == b"online":
             log("Home Assistant neu gestartet – kündige Entitäten erneut an")
             threading.Thread(target=self.ankuendigen, daemon=True).start()
@@ -396,6 +527,7 @@ def main():
     mqtt.on_connect = lambda: threading.Thread(target=br.ankuendigen, daemon=True).start()
     mqtt.on_message = br.on_message
     mqtt.subscribe(f"{D}/status")
+    mqtt.subscribe(f"{P}/melder/+/wartung/set")
     mqtt.start()
 
     def ende(*_):

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+- Rauchmelder (an der Zentrale als Universalsensor eingelernt) werden erkannt und automatisch angelegt:
+  Rauch-Entität, Zustand (ruhe/alarm/test) und Schalter „Wartung“, der sich selbst zurücksetzt.
+- „Alarm“ bedeutet Rauchalarm **oder** vom Sockel genommen – per Funk nicht unterscheidbar.
+
 ## 0.1.1
 - Meldet die Zentrale „grün“, werden auch Fenster/Türen, die seit dem Start noch nie gesendet haben,
   auf „zu“ gesetzt – sie zeigen nach der Installation also nicht mehr tagelang „unbekannt“.

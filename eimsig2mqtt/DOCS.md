@@ -16,7 +16,9 @@ alles in Home Assistant an. Das Add-on ist **nur lesend** – es sendet nichts a
 2. Im Tab **Protokoll** erscheint nach spätestens ~30 s `Zentrale erkannt: …`.
 3. Jedes **Fenster** einmal öffnen und schließen → `Neues Gerät angelegt: Fenster …`.
 4. Jeden **Handsender** zweimal drücken (scharf, unscharf) → `Neues Gerät angelegt: Handsender …`.
-5. In **Einstellungen → Geräte & Dienste → MQTT** die Geräte umbenennen und Räumen zuordnen.
+5. Jeden **Rauchmelder** kurz vom Sockel nehmen und wieder aufsetzen → `Neues Gerät angelegt: Rauchmelder …`.
+   Dabei kann die Zentrale Alarm auslösen.
+6. In **Einstellungen → Geräte & Dienste → MQTT** die Geräte umbenennen und Räumen zuordnen.
 
 Ein Gerät wird erst angelegt, wenn die **Zentrale zweimal darauf reagiert** hat. Sensoren und Fernbedienungen
 der Nachbarn (auf 868 MHz funkt einiges) werden so nie angelegt; sie erscheinen höchstens in der
@@ -27,6 +29,7 @@ Diagnose-Entität „Unbekanntes Gerät“.
 |---|---|
 | **EiMSIG Zentrale** | `Status` (grün/gelb/rot), `Alarmanlage` (scharf/unscharf/unbekannt), `Scharf` (an/aus); Diagnose: `Funkempfang`, `Unbekanntes Gerät` |
 | **je Fenster/Tür** | Hauptentität (an = offen oder gekippt), `Zustand` (zu/gekippt/offen) mit Attributen Code, Pegel, Zeit, Quelle |
+| **je Rauchmelder** | Rauch (an = Alarm **oder** vom Sockel), `Zustand` (ruhe/alarm/test/wartung), Schalter `Wartung` |
 | **je Handsender** | Ereignis-Entität `Taste` mit `scharf` / `unscharf` / `andere` |
 
 Beispiel-Automation:
@@ -53,8 +56,9 @@ action:
 | `usb_geraet` | Nummer des Sticks, wenn mehrere angeschlossen sind |
 | `gain` | Empfangsverstärkung in dB (Start: 40,2) |
 | `geraete_automatisch_anlegen` | Geräte automatisch anlegen (siehe oben) |
+| `wartung_minuten` | Dauer des Wartungsschalters der Rauchmelder (Standard 10) |
 | `zentrale_seriennr` | Nur nötig, wenn mehrere EiMSIG-Zentralen in Reichweite sind |
-| `sensoren` | Optional: Seriennummer, Name, Typ fest vorgeben (`kipp`, `zwei_stellungen`, `tuer`, `auto`) |
+| `sensoren` | Optional: Seriennummer, Name, Typ fest vorgeben (`kipp`, `zwei_stellungen`, `tuer`, `rauchmelder`, `auto`) |
 | `handsender` | Optional: Seriennummer und Name fest vorgeben |
 | `mqtt_*` | Optional: eigener MQTT-Broker |
 
@@ -67,6 +71,17 @@ Jeder Sensor sendet einen Code, dessen Bedeutung die Zentrale bei der Kalibrieru
 Gesamtstatus. „grün“ heißt sicher „zu“, „gelb“ heißt „gekippt“, wenn alle anderen Fenster zu sind. Bis ein Code
 gelernt ist, gilt eine Standardregel (siehe Protokoll). Meldet die Zentrale „grün“, werden alle Fenster auf „zu“
 gesetzt – so korrigiert sich eine verpasste Meldung von selbst.
+
+### Rauchmelder
+Gemeint sind Melder, die an der Zentrale als Universalsensor mit Kanal A und B eingelernt sind. Kanal A meldet
+Rauchalarm **und** „vom Sockel genommen“ (beides `alarm`), Kanal B die Prüftaste (`test`).
+
+Der Schalter **Wartung** stellt den Melder **nur in Home Assistant** stumm, z. B. für den Batteriewechsel, und
+schaltet sich nach `wartung_minuten` selbst aus. **Sirene und Alarm der Zentrale verhindert er nicht** – das Add-on
+sendet nichts. Während der Wartung meldet HA auch einen echten Rauchalarm dieses Melders nicht.
+
+Das Add-on ersetzt weder den Warnton des Melders noch die Alarmanlage. Gehen Telegramme verloren, erfährt
+Home Assistant nichts davon.
 
 ### Scharf / unscharf
 Kommt aus dem rollenden Telegramm der Zentrale. Sie sendet es nach jedem Schalten (Handsender oder Bedienteil) und
@@ -83,6 +98,8 @@ Unter `/data` (bleibt bei Updates erhalten): `geraete.json` (erkannte Zentrale u
 | `eimsig2mqtt/status` | `online` / `offline` |
 | `eimsig2mqtt/funk` | `ON` / `OFF` (Verbindung zum rtl_tcp) |
 | `eimsig2mqtt/fenster/<seriennr>` | `{"zustand": "zu", "code": 38, "pegel": 40.1, "zeit": "…", "quelle": "funk"}` |
+| `eimsig2mqtt/melder/<seriennr>` | `{"zustand": "ruhe", "rauch": "OFF", "wartung": "OFF", …}` |
+| `eimsig2mqtt/melder/<seriennr>/wartung/set` | `ON` / `OFF` |
 | `eimsig2mqtt/zentrale/status` | `{"status": "grün", "code": 38, …}` |
 | `eimsig2mqtt/zentrale/alarm` | `{"zustand": "scharf", "tasten": "1011", …}` |
 | `eimsig2mqtt/handsender/<seriennr>` | `{"event_type": "scharf", "tasten": "0100"}` |

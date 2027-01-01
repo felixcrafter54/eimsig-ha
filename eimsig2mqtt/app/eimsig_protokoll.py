@@ -24,6 +24,11 @@ OFFEN = 255                             # Code „offen“ bei allen Fenstersens
 # Familie A: zu 38 / gekippt 165, Familie B: zu 166 / gekippt 101. 2-Stellungs-Sensoren
 # senden geschlossen den Kipp-Code ihrer Familie (das regelt die Typ-Einstellung bzw. das Lernen).
 STANDARD = {255: "OFFEN", 165: "GEKIPPT", 101: "GEKIPPT", 38: "ZU", 166: "ZU"}
+# Rauchmelder (an der Zentrale als Universalsensor, Kanal A/B) senden denselben Gerätetyp wie Fenstersensoren,
+# aber mit Statusbits „01“. Kanal A = Rauchalarm ODER vom Sockel genommen, Kanal B = Prüftaste.
+MELDER_STATUS = "01"
+MELDER_ALARM = 1                        # diesen Code sendet kein Fenstersensor
+MELDER_CODES = {1: "alarm", 165: "test", 38: "ruhe"}
 ZENTRALE_STATUS = {38: "grün", 165: "gelb", 255: "rot"}       # Byte 0 im Klartext-Telegramm der Zentrale
 ZENTRALE_SCHARF = {"1011": "scharf", "1001": "unscharf"}       # Tasten im rollenden Telegramm der Zentrale
 HANDSENDER_TASTEN = {"0100": "scharf", "1000": "unscharf"}     # rote / grüne Taste

@@ -24,7 +24,7 @@ Bits in Sendereihenfolge 0…65. Mehrbit-Felder außer Byte 0 werden **LSB zuers
 | 24–31 | **Gerätetyp**: `11100100` (0x27) Fenstersensor, `11010100` (0x2B) Zentrale | verschlüsselt |
 | 32–59 | **Seriennummer** (28 Bit) | **Seriennummer** (28 Bit, Klartext) |
 | 60–63 | `0000` | **Tasten** (Klartext) |
-| 64–65 | Statusbits (meist `11`, Bedeutung offen – evtl. Batterie) | Statusbits (V-low, Repeat) |
+| 64–65 | Statusbits (Fenster/Zentrale meist `11`, Rauchmelder `01`) | Statusbits (V-low, Repeat) |
 
 ### Prüfsumme
 Für k = 16…19 gilt: Bit k = XOR aller übrigen Bits i (0…65, ohne 16–19) mit i ≡ k (mod 4).
@@ -47,6 +47,17 @@ legt also die Kalibrierung in der Zentrale fest – das Add-on lernt sie aus dem
 
 Ablauf bei einer Änderung: Telegramm mit Bit 8 = 0, danach meist 1–2 Nachmeldungen (Bit 8 = 1) nach ~10–40 s.
 Ein periodisches Lebenszeichen wurde in 20 Minuten nicht beobachtet.
+
+## Rauchmelder (Universalsensor, Typ 0x27)
+Gleicher Gerätetyp wie Fenstersensoren, Statusbits 64–65 = `01`. Beobachtet an drei Meldern:
+
+| Code | Bedeutung | Zentrale |
+|---|---|---|
+| 1 | Kanal A: Rauchalarm oder vom Sockel genommen (beobachtet: vom Sockel) | rot |
+| 165 | Kanal B: Prüftaste | gelb |
+| 38 | Ruhe | grün |
+
+Solange der Melder ab ist, wiederholt er Code 1 etwa alle 40 s.
 
 ## Zentrale
 **Klartext-Status (Typ 0x2B)** – Byte 0 = Gesamtstatus wie im Display:

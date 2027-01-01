@@ -21,6 +21,9 @@ configuration:
     description: >-
       Create window sensors and remotes automatically once the alarm panel has reacted to them twice
       (open and close a window once, press a remote twice). Your neighbours' devices are never added.
+  wartung_minuten:
+    name: Maintenance duration (minutes)
+    description: How long the maintenance switch of a smoke detector stays on before it turns itself off.
   zentrale_seriennr:
     name: Panel serial number (optional)
     description: Leave empty – the panel is detected automatically. Only needed with several EiMSIG panels in range.
@@ -28,6 +31,7 @@ configuration:
     name: Window and door sensors (optional)
     description: >-
       Serial number, name and type (kipp = tilt window, zwei_stellungen = window without tilt, tuer = door,
+      rauchmelder = smoke detector,
       auto = automatic). Only needed to fix names and types – otherwise automatic.
   handsender:
     name: Remotes (optional)
