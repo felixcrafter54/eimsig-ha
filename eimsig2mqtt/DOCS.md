@@ -16,13 +16,40 @@ alles in Home Assistant an. Das Add-on ist **nur lesend** – es sendet nichts a
 2. Im Tab **Protokoll** erscheint nach spätestens ~30 s `Zentrale erkannt: …`.
 3. Jedes **Fenster** einmal öffnen und schließen → `Neues Gerät angelegt: Fenster …`.
 4. Jeden **Handsender** zweimal drücken (scharf, unscharf) → `Neues Gerät angelegt: Handsender …`.
-5. Jeden **Rauchmelder** kurz vom Sockel nehmen und wieder aufsetzen → `Neues Gerät angelegt: Rauchmelder …`.
-   Dabei kann die Zentrale Alarm auslösen.
+5. Bei jedem **Rauchmelder** einmal die Prüftaste drücken (siehe „Rauchmelder anlernen“).
 6. In **Einstellungen → Geräte & Dienste → MQTT** die Geräte umbenennen und Räumen zuordnen.
 
 Ein Gerät wird erst angelegt, wenn die **Zentrale zweimal darauf reagiert** hat. Sensoren und Fernbedienungen
 der Nachbarn (auf 868 MHz funkt einiges) werden so nie angelegt; sie erscheinen höchstens in der
 Diagnose-Entität „Unbekanntes Gerät“.
+
+## Rauchmelder anlernen
+
+**Voraussetzungen**
+- Der Melder ist an der Zentrale als Universalsensor eingelernt und **nicht deaktiviert**.
+- An der Zentrale steht **Kanal B** (Prüftaste) auf `gelb`: `Menü → Sensor/Send. → Sender-Nr. → Kanal B`.
+- Das Add-on läuft, und `geraete_automatisch_anlegen` ist an.
+
+**Anlernen**
+1. Die **Prüftaste** am Melder kurz drücken.
+2. Etwa **1 Minute warten**. Die Zentrale geht auf gelb und danach wieder auf ihren vorherigen Stand.
+3. Im Protokoll steht `Neues Gerät angelegt: Rauchmelder …`. Dann in Home Assistant umbenennen.
+
+Kommt nur `Zentrale hat reagiert (1/2)`, ging ein Telegramm verloren: die Prüftaste noch einmal drücken.
+
+Kanal A muss dafür **nicht** umgestellt und der Melder nicht vom Sockel genommen werden. Der Prüfton des Melders
+selbst ist trotzdem laut.
+
+**Warum die Zentrale nötig ist:** Das Add-on legt ein Gerät erst an, wenn die Zentrale zweimal darauf reagiert hat –
+hier auf das Drücken und auf die Ruhemeldung danach. So tauchen keine Melder aus der Nachbarschaft auf. Ein Melder,
+der mit Seriennummer und Typ `rauchmelder` unter `sensoren` eingetragen ist, braucht kein Anlernen.
+
+**Andere Einstellungen für Kanal B:** Getestet ist nur `gelb`. Laut Anleitung ändern auch `gelb+`, `rot`, `rot+` und
+`SOS` den Status der Zentrale (`SOS` löst Alarm aus). Mit `------` tut die Zentrale nichts; damit ist nicht zu
+erwarten, dass das Anlernen klappt.
+
+**Alternative über den Sockel:** Melder abnehmen, ca. 10 s warten, wieder aufsetzen. Dafür muss Kanal A auf eine
+Funktion gestellt sein. Steht er auf `SOS`, gibt die Zentrale dabei Alarm, auch unscharf.
 
 ## Was in Home Assistant erscheint
 | Gerät | Entitäten |
