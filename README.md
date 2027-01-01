@@ -2,10 +2,10 @@
   <img src="eimsig2mqtt/logo.png" alt="EiMSIG Alarmanlage für Home Assistant" width="400">
 </p>
 
-<h1 align="center">EiMSIG EM-Z100 für Home Assistant</h1>
+<h1 align="center">EiMSIG EM-Z100 / EM-Z200 für Home Assistant</h1>
 
 <p align="center">
-  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ffelixcrafter54%2Feimsig-z100-ha">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Ffelixcrafter54%2Feimsig-ha">
     <img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Repository zu Home Assistant hinzufügen">
   </a>
 </p>
@@ -14,12 +14,14 @@
   <img src="https://img.shields.io/badge/Home%20Assistant-Add--on-41BDF5?logo=home-assistant&logoColor=white" alt="Home Assistant Add-on">
   <img src="https://img.shields.io/badge/Architektur-amd64%20%7C%20aarch64%20%7C%20armv7-blue" alt="Architekturen">
   <img src="https://img.shields.io/badge/Funk-868%2C3%20MHz-orange" alt="868,3 MHz">
-  <img src="https://img.shields.io/github/license/felixcrafter54/eimsig-z100-ha" alt="Lizenz">
+  <img src="https://img.shields.io/github/license/felixcrafter54/eimsig-ha" alt="Lizenz">
 </p>
 
 Liest die Funk-Alarmzentrale **EiMSIG EM-Z100** mit Fenstersensoren, Rauchmeldern und Handsendern über einen
 günstigen **RTL-SDR-Stick** mit und bringt alles automatisch in Home Assistant – **ohne Eingriff in die Anlage**. Das Add-on hört nur zu und sendet
 nichts; die Alarmfunktion bleibt völlig unabhängig.
+
+Die **EM-Z200** ist **teilweise erfolgreich getestet** ([Details](#grenzen)).
 
 ## Was du bekommst
 
@@ -35,7 +37,7 @@ nichts; die Alarmfunktion bleibt völlig unabhängig.
 ## Installation
 
 1. Auf den Button oben klicken (oder in Home Assistant: **Einstellungen → Apps → App-Store → ⋮ → Repositories**
-   und `https://github.com/felixcrafter54/eimsig-z100-ha` hinzufügen). Vor Home Assistant 2026.2 heißen Apps noch „Add-ons“.
+   und `https://github.com/felixcrafter54/eimsig-ha` hinzufügen). Vor Home Assistant 2026.2 heißen Apps noch „Add-ons“.
 2. **EiMSIG Alarmanlage** im Store öffnen → **Installieren**.
 3. Tab **Konfiguration**: Adresse deines **rtl_tcp**-Servers eintragen (oder Quelle `usb`, wenn der Stick direkt am
    Home-Assistant-Gerät steckt).
@@ -65,6 +67,9 @@ RTL-SDR – rtl_433 wird nicht benötigt. Details in [docs/PROTOKOLL.md](docs/PR
 
 ## Grenzen
 - Getestet mit einer EM-Z100. Andere EiMSIG-Zentralen könnten ähnlich funken – Rückmeldungen willkommen.
+- **EM-Z200: teilweise erfolgreich getestet** (Rückmeldung eines Nutzers). Erkennung der Zentrale, Status grün/rot,
+  Empfang der Fenstersensoren und Lernen eines Sensorcodes funktionieren. Noch nicht vollständig getestet: alle
+  Fensterzustände (zu/gekippt/offen), Status gelb, Handsender und scharf/unscharf.
 - **Alarm** ist bisher nur mit dem Senden aus dem Zentralenmenü (Sendemodus) getestet. Angenommen wird, dass die Zentrale
   einen ausgelösten Alarm genauso sendet.
 - **Rauchmelder:** Alarm und „vom Sockel genommen“ sind per Funk nicht unterscheidbar. Getestet ist das Abnehmen vom

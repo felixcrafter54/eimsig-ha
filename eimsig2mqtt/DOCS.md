@@ -1,6 +1,6 @@
 # EiMSIG Alarmanlage
 
-Liest die Funktelegramme einer **EiMSIG EM-Z100** über einen RTL-SDR-Stick mit und legt per **MQTT Discovery**
+Liest die Funktelegramme einer **EiMSIG EM-Z100** (EM-Z200: teilweise erfolgreich getestet) über einen RTL-SDR-Stick mit und legt per **MQTT Discovery**
 alles in Home Assistant an. Das Add-on ist **nur lesend** – es sendet nichts an die Alarmanlage.
 
 ## Voraussetzungen

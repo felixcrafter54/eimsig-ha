@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""eimsig2mqtt – EiMSIG EM-Z100 über rtl_tcp mitlesen und per MQTT Discovery an Home Assistant melden.
+"""eimsig2mqtt – EiMSIG EM-Z100/EM-Z200 über rtl_tcp mitlesen und per MQTT Discovery an Home Assistant melden.
 
 Nur lesend: es wird nichts an die Alarmanlage gesendet.
 
@@ -66,6 +66,7 @@ class Bridge:
         self.f_geraete = os.path.join(DATA, "geraete.json")
         g = lade_json(self.f_geraete, {})
         self.zentrale_sn = int(opt.get("zentrale_seriennr") or 0) or g.get("zentrale")
+        self.zentrale_modell = g.get("zentrale_modell")     # aus der Typkennung, None = noch nicht empfangen
         self.auto_sensoren = {int(k): v for k, v in g.get("sensoren", {}).items()} if self.auto else {}
         self.auto_handsender = {int(k): v for k, v in g.get("handsender", {}).items()} if self.auto else {}
         # konfigurierte Geräte haben Vorrang (Name, Typ)
@@ -108,7 +109,7 @@ class Bridge:
             log("Zentrale noch unbekannt – wird am ersten Statustelegramm erkannt (spätestens nach ~30 s)")
 
     def _speichere_geraete(self):
-        speichere_json(self.f_geraete, {"zentrale": self.zentrale_sn,
+        speichere_json(self.f_geraete, {"zentrale": self.zentrale_sn, "zentrale_modell": self.zentrale_modell,
                                         "sensoren": {str(k): v for k, v in self.auto_sensoren.items()},
                                         "handsender": {str(k): v for k, v in self.auto_handsender.items()}})
 
@@ -187,7 +188,19 @@ class Bridge:
                 log(f"Zentrale erkannt: {sn}")
             if sn != self.zentrale_sn:
                 return self._unbekannt(f"andere Zentrale {sn}", sn)
+            if t["modell"] != self.zentrale_modell:
+                self._setze_modell(t["modell"])
             self._zentrale(t["pos"], ts, pegel)
+
+    def _setze_modell(self, modell):
+        self.zentrale_modell = modell
+        self._speichere_geraete()
+        log(f"Modell der Zentrale: {modell}")
+        # Alle Entitäten am Gerät „EiMSIG Zentrale“ neu ankündigen, auch den Wartungsschalter der Rauchmelder
+        self._discovery_zentrale()
+        for sn in self.sensoren:
+            if self.ist_melder(sn):
+                self._discovery_melder(sn)
 
     def _setze_fenster(self, sn, code, z, pegel, quelle, leise=False):
         alt = self.fenster.get(sn, {}).get("zustand")
@@ -400,7 +413,9 @@ class Bridge:
 
     def _zentrale_dev(self):
         d = {"identifiers": ["eimsig_zentrale"], "name": "EiMSIG Zentrale", "manufacturer": "EiMSIG",
-             "model": "EM-Z100", "sw_version": f"eimsig2mqtt {VERSION}"}
+             "sw_version": f"eimsig2mqtt {VERSION}"}
+        if self.zentrale_modell:
+            d["model"] = self.zentrale_modell
         if self.zentrale_sn:
             d["serial_number"] = str(self.zentrale_sn)
         return d

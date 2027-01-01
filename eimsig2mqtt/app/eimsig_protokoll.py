@@ -1,4 +1,4 @@
-"""EiMSIG EM-Z100 Funkprotokoll (868,3 MHz) – Dekodierung aus RTL-SDR-Rohdaten über rtl_tcp.
+"""EiMSIG EM-Z100/EM-Z200 Funkprotokoll (868,3 MHz) – Dekodierung aus RTL-SDR-Rohdaten über rtl_tcp.
 
 Reines Python, keine Abhängigkeiten. Beschreibung des Protokolls: docs/PROTOKOLL.md
 
@@ -18,7 +18,8 @@ FREQ = 868.3e6
 DEC = 4                                 # Dezimierung für die Pulsanalyse
 SQ = [(i - 127.5) ** 2 for i in range(256)]
 
-TYP = {0x27: "Fenstersensor", 0x2B: "Zentrale"}
+TYP = {0x27: "Fenstersensor", 0x2B: "Zentrale", 0x2C: "Zentrale"}
+ZENTRALE_MODELL = {0x2B: "EM-Z100", 0x2C: "EM-Z200"}
 OFFEN = 255                             # Code „offen“ bei allen Fenstersensoren
 # Standardbedeutung der Sensorcodes, bis das Add-on sie von der Zentrale gelernt hat.
 # Familie A: zu 38 / gekippt 165, Familie B: zu 166 / gekippt 101. 2-Stellungs-Sensoren
@@ -108,6 +109,7 @@ def telegramm_aus_bits(b):
     klartext = b[60:64] == "0000"
     return dict(bits=b, serial=le(b[32:60]),
                 typ=TYP.get(le(b[24:32]), f"0x{le(b[24:32]):02X}") if klartext else "rollend",
+                modell=ZENTRALE_MODELL.get(le(b[24:32])) if klartext else None,
                 klartext=klartext, ok=checksum_ok(b) if klartext else None,
                 pos=int(b[0:8], 2), tasten=b[60:64], nachmeldung=b[8] == "1", status=b[64:66])
 

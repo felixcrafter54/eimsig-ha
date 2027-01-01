@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+- EM-Z200: Die Zentrale wird erkannt (Typkennung `0x2C`). Die EM-Z200 ist teilweise erfolgreich getestet;
+  gekippt/offen, Status gelb, Handsender und scharf/unscharf sind dort noch nicht vollständig geprüft.
+  Danke an @hofmar1985 für Analyse und Test.
+- Das Gerät „EiMSIG Zentrale“ zeigt das erkannte Modell an (EM-Z100 oder EM-Z200).
+- Das Repository heißt jetzt `eimsig-ha`. Bei bestehenden Installationen ist nichts zu tun: die alte Adresse in
+  Home Assistant eingetragen lassen, Updates kommen weiter.
+
 ## 0.3.0
 - Alarm wird erkannt: neue Entität „Alarm“ an der Zentrale, `Alarmanlage` kennt zusätzlich `alarm`.
   Der Alarm bleibt stehen, bis die Zentrale „unscharf“ meldet. In der Zentrale muss der Sendemodus Alarm an sein.

@@ -21,7 +21,7 @@ Bits in Sendereihenfolge 0…65. Mehrbit-Felder außer Byte 0 werden **LSB zuers
 | 9–15 | 0 | verschlüsselt |
 | 16–19 | **Prüfsumme** (siehe unten) | verschlüsselt |
 | 20–23 | 0 | verschlüsselt |
-| 24–31 | **Gerätetyp**: `11100100` (0x27) Fenstersensor, `11010100` (0x2B) Zentrale | verschlüsselt |
+| 24–31 | **Gerätetyp**: `11100100` (0x27) Fenstersensor, `11010100` (0x2B) Zentrale EM-Z100, `00110100` (0x2C) Zentrale EM-Z200 | verschlüsselt |
 | 32–59 | **Seriennummer** (28 Bit) | **Seriennummer** (28 Bit, Klartext) |
 | 60–63 | `0000` | **Tasten** (Klartext) |
 | 64–65 | Statusbits (Fenster/Zentrale meist `11`, Rauchmelder `01`) | Statusbits (V-low, Repeat) |
@@ -60,7 +60,7 @@ Gleicher Gerätetyp wie Fenstersensoren, Statusbits 64–65 = `01`. Beobachtet a
 Solange der Melder ab ist, wiederholt er Code 1 etwa alle 40 s.
 
 ## Zentrale
-**Klartext-Status (Typ 0x2B)** – Byte 0 = Gesamtstatus wie im Display:
+**Klartext-Status (Typ 0x2B, bei der EM-Z200 0x2C)** – Byte 0 = Gesamtstatus wie im Display:
 
 | Code | Status |
 |---|---|
